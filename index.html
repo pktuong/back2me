@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>back2me — chia tiền nhanh</title>
+<meta name="theme-color" content="#0F766E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F766E'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'%3E2%3C/text%3E%3C/svg%3E">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+:root{--bg:#F4F1EA;--card:#fff;--ink:#1C2B2A;--muted:#6B7A78;--line:#E4DFD3;--accent:#0F766E;--accent-soft:#D9EFEC;--amber:#D97706;--amber-soft:#FEF3C7;--danger:#B91C1C;--r:16px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+a{color:var(--accent)}
+.top{position:sticky;top:0;z-index:5;background:rgba(244,241,234,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:680px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+.brand{font-weight:800;font-size:23px;letter-spacing:-.6px;cursor:pointer;user-select:none}
+.brand b{color:var(--accent)}
+.nav{display:flex;gap:6px}
+.nav button{border:0;background:none;font:inherit;font-weight:600;font-size:15px;color:var(--ink);padding:8px 10px;border-radius:10px;cursor:pointer}
+.nav button.on{background:var(--accent-soft);color:var(--accent)}
+main{max-width:680px;margin:auto;padding:16px 16px 130px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+h2{font-size:20px;margin:8px 0 12px;letter-spacing:-.3px}
+label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-weight:600}
+input[type=text],input[type=date],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#FCFBF8;color:inherit}
+textarea{font-size:13px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:-1px;background:#fff}
+.amt{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:15px;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.payer.on{background:var(--amber);border-color:var(--amber)}
+.chip.add{border-style:dashed;color:var(--accent);background:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--accent);border:1.5px dashed var(--accent)}
+.btn.sec{background:var(--accent-soft);color:var(--accent)}
+.btn.block{width:100%}
+.btn.lnk{background:none;color:var(--danger);padding:6px 8px;font-weight:600}
+.btn.lnk.acc{color:var(--accent)}
+.row{display:flex;gap:10px;align-items:center}
+.wrap{flex-wrap:wrap}
+.muted{color:var(--muted);font-size:14px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.split{margin-top:12px;font-size:14px;color:var(--muted);background:#F7F5EF;border-radius:10px;padding:8px 12px}
+.split b{color:var(--ink)}
+.check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+details.sum summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px dashed var(--line);font-size:16px}
+details.sum summary::-webkit-details-marker{display:none}
+details.sum summary strong{font-variant-numeric:tabular-nums}
+details.sum .det{padding:8px 0 8px 12px;font-size:14px;color:var(--muted);border-bottom:1px dashed var(--line)}
+details.sum .det div{display:flex;justify-content:space-between}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:6}
+.bar .in{max-width:680px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.seg{display:inline-flex;background:var(--accent-soft);border-radius:11px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:8px 13px;border-radius:9px;font:inherit;font-size:15px;font-weight:600;color:var(--accent);cursor:pointer}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.preview{width:100%;border-radius:12px;border:1px solid var(--line);display:block;background:#fff;margin:4px 0 12px}
+.modal{position:fixed;inset:0;background:rgba(20,30,30,.45);display:flex;align-items:flex-end;justify-content:center;z-index:20}
+.modal.hidden{display:none}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+@media(min-width:600px){.modal{align-items:center}.sheet{border-radius:20px}}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;font-size:14px;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.empty{text-align:center;padding:36px 16px;color:var(--muted)}
+.sess{cursor:pointer;transition:transform .1s}
+.sess:active{transform:scale(.99)}
+.sess .t{font-weight:700;font-size:17px}
+.big{font-size:18px;font-weight:800;color:var(--amber);font-variant-numeric:tabular-nums;white-space:nowrap}
+.av{width:38px;height:38px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.hint{background:var(--amber-soft);color:#92400E;border-radius:10px;padding:9px 12px;font-size:14px;margin-top:12px}
+.ok{color:var(--accent);font-size:14px;margin-top:10px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.hero{padding:18px 4px 8px}
+.hero h1{margin:0 0 4px;font-size:26px;letter-spacing:-.6px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand" data-a="home">back<b>2</b>me</div>
+  <div class="nav"><button data-a="contacts" id="n-contacts">Danh bạ</button><button data-a="backup" id="n-backup">Sao lưu</button></div>
+</div></header>
+<main id="app"></main>
+<div id="modal" class="modal hidden"></div>
+<div id="toast"></div>
+
+<script>
+/* ===================== DỮ LIỆU ===================== */
+const LS = 'back2me_v1';
+let S;
+function load(){
+  try{ S = JSON.parse(localStorage.getItem(LS)); }catch(e){}
+  if(!S || typeof S !== 'object') S = {};
+  S.people = Array.isArray(S.people) ? S.people : [];
+  S.sessions = Array.isArray(S.sessions) ? S.sessions : [];
+  S.settings = Object.assign({orientation:'portrait', showDetail:false, linkImages:false}, S.settings || {});
+}
+let saveT;
+function save(now){
+  clearTimeout(saveT);
+  const f = () => { try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){ toast('Không lưu được: bộ nhớ trình duyệt đã đầy'); } };
+  now ? f() : (saveT = setTimeout(f, 250));
+}
+window.addEventListener('pagehide', () => save(true));
+
+const BANKS = [
+ ['970436','Vietcombank','Ngoại thương Việt Nam'],['970415','VietinBank','Công Thương Việt Nam'],
+ ['970418','BIDV','Đầu tư và Phát triển VN'],['970405','Agribank','Nông nghiệp và PTNT'],
+ ['970407','Techcombank','Kỹ Thương Việt Nam'],['970422','MB Bank','Quân đội'],
+ ['970416','ACB','Á Châu'],['970432','VPBank','Việt Nam Thịnh Vượng'],
+ ['970423','TPBank','Tiên Phong'],['970403','Sacombank','Sài Gòn Thương Tín'],
+ ['970437','HDBank','Phát triển TP.HCM'],['970441','VIB','Quốc tế Việt Nam'],
+ ['970443','SHB','Sài Gòn – Hà Nội'],['970431','Eximbank','Xuất Nhập khẩu VN'],
+ ['970426','MSB','Hàng Hải Việt Nam'],['970448','OCB','Phương Đông'],
+ ['970440','SeABank','Đông Nam Á'],['970449','LPBank','Lộc Phát Việt Nam'],
+ ['970428','Nam A Bank','Nam Á'],['970409','Bac A Bank','Bắc Á'],
+ ['970425','ABBANK','An Bình'],['970427','VietABank','Việt Á'],
+ ['970412','PVcomBank','Đại Chúng Việt Nam'],['970454','BVBank','Bản Việt'],
+ ['970452','KienlongBank','Kiên Long'],['970438','BaoViet Bank','Bảo Việt'],
+ ['970400','Saigonbank','Sài Gòn Công Thương'],['970419','NCB','Quốc Dân'],
+ ['970433','Vietbank','Việt Nam Thương Tín'],['970430','PGBank','Thịnh vượng và Phát triển'],
+ ['970429','SCB','Sài Gòn'],['970406','Vikki Bank','DongA Bank cũ'],
+ ['970414','MBV','OceanBank cũ'],['970408','GPBank','Dầu khí Toàn cầu'],
+ ['970424','Shinhan Bank','Shinhan Việt Nam'],['970457','Woori Bank','Woori Việt Nam'],
+ ['970458','UOB','UOB Việt Nam'],['422589','CIMB','CIMB Việt Nam'],
+ ['546034','CAKE','CAKE by VPBank'],['546035','Ubank','Ubank by VPBank'],
+ ['963388','Timo','Timo']
+];
+const bankShort = bin => (BANKS.find(b => b[0] === bin) || [,'Ngân hàng'])[1];
+
+/* ===================== TIỆN ÍCH ===================== */
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NF = new Intl.NumberFormat('vi-VN');
+const fmt = n => NF.format(Math.round(n || 0)) + 'đ';
+const fmtN = n => n ? NF.format(n) : '';
+const person = id => S.people.find(p => p.id === id);
+const pname = id => person(id)?.name || '(đã xoá)';
+const initial = name => { const w = String(name || '?').trim().split(/\s+/); return (w[w.length-1][0] || '?').toUpperCase(); };
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+const dateVN = iso => { if(!iso) return ''; const [y,m,d] = iso.split('-'); return `${d}/${m}/${y}`; };
+const noAccent = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D');
+const slug = s => noAccent(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'chia-tien';
+function parseAmt(v){
+  let s = String(v || '').toLowerCase().replace(/\s/g,'');
+  let mult = 1;
+  if(/k$/.test(s)){ mult = 1e3; s = s.slice(0,-1); }
+  else if(/(tr|m)$/.test(s)){ mult = 1e6; s = s.replace(/(tr|m)$/,''); }
+  if(mult > 1) return Math.round((parseFloat(s.replace(',','.')) || 0) * mult);
+  return parseInt(s.replace(/[^\d]/g,''), 10) || 0;
+}
+function hasQR(p){ return !!p && ((p.qr === 'vietqr' && p.bin && p.acct) || (p.qr === 'image' && p.qrImg)); }
+function qrDesc(p){
+  if(p.qr === 'vietqr' && p.bin && p.acct) return `${bankShort(p.bin)} · ${p.acct}`;
+  if(p.qr === 'image' && p.qrImg) return 'Ảnh QR đã tải lên';
+  return 'Chưa có QR';
+}
+let toastT;
+function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); }
+
+/* ===================== VIETQR (chuẩn EMVCo / NAPAS) ===================== */
+const tlv = (id, v) => id + String(v.length).padStart(2,'0') + v;
+function crc16(s){
+  let crc = 0xFFFF;
+  for(let i = 0; i < s.length; i++){
+    crc ^= s.charCodeAt(i) << 8;
+    for(let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+  }
+  return crc.toString(16).toUpperCase().padStart(4,'0');
+}
+function vietqrPayload(bin, acct, note){
+  const acc = tlv('00','A000000727') + tlv('01', tlv('00', bin) + tlv('01', acct)) + tlv('02','QRIBFTTA');
+  let s = tlv('00','01') + tlv('01','11') + tlv('38', acc) + tlv('53','704') + tlv('58','VN');
+  const n = noAccent(note).replace(/[^A-Za-z0-9 ]/g,'').trim().slice(0,25);
+  if(n) s += tlv('62', tlv('08', n));
+  s += '6304';
+  return s + crc16(s);
+}
+function drawQR(ctx, payload, x, y, size){
+  ctx.fillStyle = '#fff'; ctx.fillRect(x, y, size, size);
+  if(typeof qrcode === 'undefined'){
+    ctx.fillStyle = '#B91C1C'; ctx.font = font(600, Math.max(12, size/14)); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('Không tải được thư viện QR', x + size/2, y + size/2); return;
+  }
+  const q = qrcode(0, 'M'); q.addData(payload); q.make();
+  const n = q.getModuleCount(), cell = Math.floor(size / n), off = Math.floor((size - cell*n) / 2);
+  ctx.fillStyle = '#111';
+  for(let r = 0; r < n; r++) for(let c = 0; c < n; c++) if(q.isDark(r,c)) ctx.fillRect(x+off+c*cell, y+off+r*cell, cell, cell);
+}
+
+/* ===================== TÍNH TOÁN ===================== */
+function compute(s){
+  const per = {}, details = [];
+  let total = 0;
+  for(const it of s.items){
+    const amt = it.amount || 0; total += amt;
+    const parts = it.participants.filter(id => id !== s.payerId && person(id));
+    const n = parts.length + (it.payerJoins ? 1 : 0);
+    const share = (n && amt) ? amt / n : 0;
+    details.push({it, amt, parts, n, share});
+    if(!share) continue;
+    for(const id of parts){
+      per[id] = per[id] || {raw:0, items:[]};
+      per[id].raw += share;
+      per[id].items.push({name: it.name || 'Việc chưa đặt tên', share});
+    }
+  }
+  const rows = Object.entries(per).map(([id, v]) => ({
+    id, name: pname(id), raw: v.raw, items: v.items,
+    amount: Math.floor((v.raw + 0.5) / 1000) * 1000   // làm tròn xuống 1.000đ, phần lẻ người trả chịu
+  })).sort((a,b) => b.amount - a.amount || a.name.localeCompare(b.name,'vi'));
+  const sumOwed = rows.reduce((a,r) => a + r.amount, 0);
+  return {total, rows, details, sumOwed, payerShare: total - sumOwed};
+}
+
+/* ===================== ĐIỀU HƯỚNG ===================== */
+const V = {view:'home', sid:null, order:null};
+const sess = () => S.sessions.find(s => s.id === V.sid);
+function touch(s){ s.updatedAt = Date.now(); }
+function isEmpty(s){ return !s.title && s.items.every(i => !i.amount && !i.name); }
+function go(view, sid){
+  const cur = sess();
+  if(V.view === 'session' && cur && view !== 'export'){
+    const t = Date.now();
+    [cur.payerId, ...cur.items.flatMap(i => i.participants)].forEach(id => { const p = person(id); if(p) p.lastUsed = t; });
+    if(view === 'home' && isEmpty(cur)) S.sessions = S.sessions.filter(s => s !== cur);
+    save();
+  }
+  if(view === 'session' && V.view !== 'export') V.order = null;
+  V.view = view; if(sid !== undefined) V.sid = sid;
+  render(); window.scrollTo(0,0);
+}
+function render(){
+  $('#n-contacts').classList.toggle('on', V.view === 'contacts');
+  $('#n-backup').classList.toggle('on', V.view === 'backup');
+  ({home:vHome, session:vSession, export:vExport, contacts:vContacts, backup:vBackup}[V.view] || vHome)();
+}
+function orderedPeople(){
+  const act = S.people.filter(p => !p.hidden);
+  if(!V.order) V.order = [...act].sort((a,b) => (b.lastUsed||0) - (a.lastUsed||0)).map(p => p.id);
+  return [...V.order.map(person).filter(p => p && !p.hidden), ...act.filter(p => !V.order.includes(p.id))];
+}
+function addPerson(name){
+  name = name.trim(); if(!name) return null;
+  let p = S.people.find(x => x.name.toLowerCase() === name.toLowerCase());
+  if(p){ p.hidden = false; }
+  else { p = {id:uid(), name, qr:'none', lastUsed:Date.now(), updatedAt:Date.now()}; S.people.push(p); }
+  if(V.order && !V.order.includes(p.id)) V.order.push(p.id);
+  save(); return p;
+}
+const newItem = () => ({id:uid(), name:'', amount:0, participants:[], payerJoins:true});
+
+/* ===================== MÀN HÌNH: TRANG CHỦ ===================== */
+function vHome(){
+  const list = [...S.sessions].sort((a,b) => (b.updatedAt||0) - (a.updatedAt||0));
+  let h = `<div class="hero"><h1>Chia tiền, đòi lại nhẹ nhàng.</h1><div class="muted">Nhập các khoản đã trả, chọn bạn tham gia, xuất ảnh có mã QR gửi vào nhóm.</div></div>
+  <button class="btn block" data-a="new" style="margin:12px 0 4px">＋ Tạo đợt chi trả mới</button>
+  <h2 style="margin-top:24px">Lịch sử</h2>`;
+  if(!list.length) h += `<div class="empty">Chưa có đợt nào.<br>Bấm nút phía trên để bắt đầu.</div>`;
+  for(const s of list){
+    const c = compute(s);
+    h += `<div class="card sess" data-a="open" data-id="${s.id}">
+      <div class="hd"><div class="t">${esc(s.title || 'Chưa đặt tên')}</div><div class="big">${fmt(c.total)}</div></div>
+      <div class="muted">${dateVN(s.date)} · ${s.items.length} việc · ${s.payerId ? esc(pname(s.payerId)) + ' trả' : 'chưa chọn người trả'} · ${c.rows.length} người cần chuyển</div>
+    </div>`;
+  }
+  $('#app').innerHTML = h;
+}
+
+/* ===================== MÀN HÌNH: NHẬP ĐỢT ===================== */
+function vSession(){
+  const s = sess(); if(!s) return go('home');
+  const ppl = orderedPeople();
+  const payer = person(s.payerId);
+  let h = `<div class="card">
+    <label class="f" style="margin-top:0">Tên đợt chi trả</label>
+    <input type="text" data-f="title" value="${esc(s.title)}" placeholder="VD: Đi Vũng Tàu, Lẩu tối T7…">
+    <label class="f">Ngày</label><input type="date" data-f="date" value="${esc(s.date)}">
+  </div>
+  <div class="card"><label class="f" style="margin-top:0">Người trả tiền</label><div class="chips">
+    ${ppl.map(p => `<button class="chip payer ${p.id === s.payerId ? 'on' : ''}" data-a="payer" data-id="${p.id}">${esc(p.name)}</button>`).join('')}
+    <button class="chip add" data-a="addPayer">＋ Thêm người</button></div>
+    ${payer
+      ? (hasQR(payer)
+          ? `<div class="ok">✓ ${esc(qrDesc(payer))} · <a href="#" data-a="editPerson" data-id="${payer.id}">sửa</a></div>`
+          : `<div class="hint">${esc(payer.name)} chưa có mã QR (không bắt buộc). <a href="#" data-a="editPerson" data-id="${payer.id}">Thêm QR / ngân hàng</a></div>`)
+      : `<div class="muted" style="margin-top:10px">Chọn hoặc thêm người đã trả tiền.</div>`}
+  </div>`;
+  s.items.forEach((it, i) => {
+    const others = ppl.filter(p => p.id !== s.payerId);
+    it.participants.forEach(id => { if(id !== s.payerId && !others.find(p => p.id === id) && person(id)) others.push(person(id)); });
+    h += `<div class="card" data-item="${it.id}">
+      <div class="hd"><strong>Việc ${i+1}</strong>${s.items.length > 1 ? `<button class="btn lnk" data-a="delItem" data-id="${it.id}">Xoá</button>` : ''}</div>
+      <label class="f">Tên việc</label>
+      <input type="text" data-f="iname" data-id="${it.id}" value="${esc(it.name)}" placeholder="VD: Ăn trưa, Cà phê, Xăng xe…">
+      <label class="f">Số tiền đã trả</label>
+      <input type="text" class="amt" inputmode="numeric" data-f="iamt" data-id="${it.id}" value="${fmtN(it.amount)}" placeholder="VD: 450000 (hoặc 450k)">
+      <label class="f">Bạn tham gia</label>
+      <div class="chips">
+        ${others.map(p => `<button class="chip ${it.participants.includes(p.id) ? 'on' : ''}" data-a="tog" data-id="${it.id}" data-p="${p.id}">${esc(p.name)}</button>`).join('')}
+        <button class="chip add" data-a="addFriend" data-id="${it.id}">＋ Thêm bạn</button>
+        ${i > 0 ? `<button class="chip add" data-a="copyPrev" data-id="${it.id}">↺ Giống việc trên</button>` : ''}
+      </div>
+      <label class="check"><input type="checkbox" data-f="ijoin" data-id="${it.id}" ${it.payerJoins ? 'checked' : ''}> Người trả cũng tham gia việc này</label>
+      <div class="split" data-split="${it.id}"></div>
+    </div>`;
+  });
+  h += `<button class="btn ghost block" data-a="addItem">＋ Thêm việc</button>
+  <div id="summary" style="margin-top:12px"></div>
+  <div style="text-align:center;margin-top:16px"><button class="btn lnk" data-a="delSess">Xoá đợt này</button></div>
+  <div class="bar"><div class="in">
+    <div><div class="muted" style="font-size:12px">Tổng bill</div><div id="barTotal" style="font-weight:800;font-size:19px"></div></div>
+    <button class="btn" data-a="export">Xuất ảnh →</button>
+  </div></div>`;
+  $('#app').innerHTML = h;
+  updateCalc();
+}
+function updateCalc(){
+  const s = sess(); if(!s) return;
+  const c = compute(s);
+  for(const d of c.details){
+    const el = document.querySelector(`[data-split="${d.it.id}"]`); if(!el) continue;
+    el.innerHTML = !d.amt ? 'Nhập số tiền đã trả'
+      : !d.n ? 'Chọn ít nhất một người tham gia'
+      : `Chia đều <b>${d.n} người</b> · <b>${fmt(d.share)}</b>/người`;
+  }
+  const bt = $('#barTotal'); if(bt) bt.textContent = fmt(c.total);
+  const sm = $('#summary'); if(!sm) return;
+  const payer = person(s.payerId);
+  if(!payer || !c.rows.length){
+    sm.innerHTML = `<div class="card"><h2 style="margin-top:0">Kết quả</h2><div class="muted">${!payer ? 'Chọn người trả tiền để xem kết quả.' : 'Nhập số tiền và chọn bạn tham gia để xem ai cần trả bao nhiêu.'}</div></div>`;
+    return;
+  }
+  sm.innerHTML = `<div class="card"><h2 style="margin-top:0">Kết quả · chuyển cho ${esc(payer.name)}</h2>
+    ${c.rows.map(r => `<details class="sum"><summary><span>${esc(r.name)} <span class="muted">▾</span></span><strong>${fmt(r.amount)}</strong></summary>
+      <div class="det">${r.items.map(x => `<div><span>${esc(x.name)}</span><span>${fmt(x.share)}</span></div>`).join('')}</div></details>`).join('')}
+    <div class="hd" style="margin-top:12px"><span class="muted">Tổng cần thu về</span><strong>${fmt(c.sumOwed)}</strong></div>
+    <div class="hd"><span class="muted">Phần của ${esc(payer.name)}</span><span class="muted">${fmt(c.payerShare)}</span></div>
+    <div class="muted" style="font-size:12px;margin-top:8px">Bấm vào tên để xem chi tiết. Số tiền làm tròn xuống 1.000đ, phần lẻ người trả chịu.</div>
+  </div>`;
+}
+
+/* ===================== MÀN HÌNH: XUẤT ẢNH ===================== */
+function vExport(){
+  const s = sess(); if(!s) return go('home');
+  const o = S.settings;
+  $('#app').innerHTML = `<div class="card"><div class="row wrap" style="justify-content:space-between">
+      <div class="seg"><button data-a="ori" data-v="portrait" class="${o.orientation === 'portrait' ? 'on' : ''}">Ảnh dọc</button><button data-a="ori" data-v="landscape" class="${o.orientation === 'landscape' ? 'on' : ''}">Ảnh ngang</button></div>
+      <label class="check" style="margin:0"><input type="checkbox" data-f="showDetail" ${o.showDetail ? 'checked' : ''}> Hiện chi tiết từng việc</label>
+    </div></div>
+    <img id="pv" class="preview" alt="Ảnh xem trước">
+    <div class="btns">
+      ${navigator.share ? `<button class="btn" data-a="share" style="grid-column:1/-1">Chia sẻ ảnh (Zalo, Messenger…)</button>` : ''}
+      <button class="btn ${navigator.share ? 'sec' : ''}" data-a="download">Tải ảnh</button>
+      <button class="btn sec" data-a="copyImg">Copy ảnh</button>
+      <button class="btn sec" data-a="copyText" style="grid-column:1/-1">Copy dạng chữ</button>
+    </div>
+    <button class="btn ghost block" data-a="back">← Sửa lại</button>`;
+  refreshPreview();
+}
+let pvToken = 0;
+async function refreshPreview(){
+  const tok = ++pvToken;
+  const cv = await drawExport(sess());
+  if(tok !== pvToken) return;
+  V.canvas = cv;
+  const pv = $('#pv'); if(pv) pv.src = cv.toDataURL('image/png');
+}
+const getBlob = () => new Promise(r => V.canvas.toBlob(r, 'image/png'));
+const fileName = () => `back2me-${slug(sess().title)}.png`;
+async function doDownload(){
+  const blob = await getBlob();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName();
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+async function doShare(){
+  const blob = await getBlob();
+  const file = new File([blob], fileName(), {type:'image/png'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], title: sess().title || 'back2me'}); }
+    catch(e){ if(e.name !== 'AbortError') toast('Không chia sẻ được, hãy dùng Tải ảnh'); }
+  } else { toast('Thiết bị không hỗ trợ chia sẻ ảnh, đang tải xuống…'); doDownload(); }
+}
+async function doCopyImg(){
+  if(!window.ClipboardItem || !navigator.clipboard?.write) return toast('Trình duyệt không hỗ trợ copy ảnh, hãy dùng Tải ảnh');
+  try{ await navigator.clipboard.write([new ClipboardItem({'image/png': getBlob()})]); toast('Đã copy ảnh, dán vào khung chat là xong'); }
+  catch(e){ toast('Không copy được ảnh, hãy dùng Tải ảnh'); }
+}
+function textSummary(s){
+  const c = compute(s), p = person(s.payerId);
+  let t = `💸 ${s.title || 'Chi tiêu'} (${dateVN(s.date)})\nTổng bill: ${fmt(c.total)}\n`;
+  for(const d of c.details) if(d.amt) t += `  - ${d.it.name || 'Việc'}: ${fmt(d.amt)} / ${d.n} người\n`;
+  t += `\nChuyển cho ${p.name}:\n` + c.rows.map(r => `• ${r.name}: ${fmt(r.amount)}`).join('\n');
+  if(p.qr === 'vietqr' && p.bin && p.acct) t += `\n\n🏦 ${bankShort(p.bin)} · ${p.acct}${p.acctName ? ' · ' + p.acctName.toUpperCase() : ''}`;
+  return t;
+}
+async function copyText(t, msg){
+  try{ await navigator.clipboard.writeText(t); toast(msg || 'Đã copy'); }
+  catch(e){ prompt('Copy nội dung dưới đây:', t); }
+}
+
+/* ----- Vẽ ảnh ----- */
+const C = {bg:'#F4F1EA', teal:'#0F766E', soft:'#D9EFEC', ink:'#1C2B2A', muted:'#6B7A78', line:'#E4DFD3', amber:'#D97706', zebra:'#F7F5EF'};
+const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
+const font = (w, sz) => `${w} ${sz}px ${FONT}`;
+function rr(x, X, Y, w, h, r){ x.beginPath(); x.moveTo(X+r,Y); x.arcTo(X+w,Y,X+w,Y+h,r); x.arcTo(X+w,Y+h,X,Y+h,r); x.arcTo(X,Y+h,X,Y,r); x.arcTo(X,Y,X+w,Y,r); x.closePath(); }
+function cardBg(x, X, Y, w, h){ x.save(); x.shadowColor='rgba(28,43,42,.10)'; x.shadowBlur=30; x.shadowOffsetY=8; x.fillStyle='#fff'; rr(x,X,Y,w,h,28); x.fill(); x.restore(); }
+function trunc(x, t, maxW){ t = String(t); if(x.measureText(t).width <= maxW) return t; while(t.length > 1 && x.measureText(t + '…').width > maxW) t = t.slice(0,-1); return t + '…'; }
+function wrap(x, text, maxW, maxLines){
+  const words = String(text).split(/\s+/); const lines = []; let cur = '';
+  for(const w of words){ const tryL = cur ? cur + ' ' + w : w; if(x.measureText(tryL).width <= maxW || !cur) cur = tryL; else { lines.push(cur); cur = w; } }
+  if(cur) lines.push(cur);
+  if(lines.length > maxLines){ const keep = lines.slice(0, maxLines); keep[maxLines-1] = trunc(x, lines.slice(maxLines-1).join(' '), maxW); return keep; }
+  return lines.map(l => trunc(x, l, maxW));
+}
+const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+function avatar(x, cx, cy, r, name){
+  x.fillStyle = C.soft; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI*2); x.fill();
+  x.fillStyle = C.teal; x.font = font(800, Math.round(r*0.9)); x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(initial(name), cx, cy + r*0.04);
+}
+
+async function drawExport(s){
+  const o = S.settings, land = o.orientation === 'landscape';
+  const W = land ? 1600 : 1080, P = land ? 72 : 60;
+  const c = compute(s), payer = person(s.payerId) || {name:'?'};
+  const img = (payer.qr === 'image' && payer.qrImg) ? await loadImg(payer.qrImg) : null;
+  const isViet = payer.qr === 'vietqr' && payer.bin && payer.acct;
+  const withQR = !!(isViet || img);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = 9000;
+  const x = cv.getContext('2d');
+  x.fillStyle = C.bg; x.fillRect(0, 0, W, 9000);
+  x.textBaseline = 'top';
+
+  /* Header */
+  const tSize = land ? 66 : 60, lh = Math.round(tSize * 1.22);
+  x.font = font(800, tSize);
+  const tl = wrap(x, s.title || 'Chi tiêu', W - P*2, 2);
+  const hb = 104 + tl.length*lh + 12 + 30 + 52;
+  x.fillStyle = C.teal; x.fillRect(0, 0, W, hb);
+  x.fillStyle = 'rgba(255,255,255,.07)'; x.beginPath(); x.arc(W - 60, 30, 200, 0, Math.PI*2); x.fill();
+  x.beginPath(); x.arc(60, hb + 10, 120, 0, Math.PI*2); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.9)'; x.font = font(800, 30); x.textAlign = 'left'; x.fillText('back2me', P, 42);
+  x.font = font(600, 28); x.textAlign = 'right'; x.fillText(dateVN(s.date), W - P, 43);
+  x.fillStyle = '#fff'; x.font = font(800, tSize); x.textAlign = 'center';
+  let y = 104; for(const t of tl){ x.fillText(t, W/2, y); y += lh; }
+  x.fillStyle = 'rgba(255,255,255,.82)'; x.font = font(500, 28);
+  const nItems = c.details.filter(d => d.amt).length;
+  x.fillText(`${nItems} việc chi trả · ${c.rows.length} người cần chuyển`, W/2, y + 12);
+  y = hb + 44;
+
+  /* Khối QR */
+  const qcW = land ? 600 : 640, qcX = land ? P : (W - qcW)/2;
+  const Q = withQR ? qcW - 80 : 220;
+  const bankLine = isViet ? `${bankShort(payer.bin)} · ${payer.acct}` : '';
+  const acctName = isViet && payer.acctName ? noAccent(payer.acctName).toUpperCase() : '';
+  const qcH = 40 + Q + 30 + 50 + (bankLine ? 42 : 0) + (acctName ? 36 : 0) + (!withQR ? 36 : 0) + 34;
+  cardBg(x, qcX, y, qcW, qcH);
+  let qy = y + 40; const qx = qcX + (qcW - Q)/2;
+  if(isViet) drawQR(x, vietqrPayload(payer.bin, payer.acct, s.title), qx, qy, Q);
+  else if(img){ const r = Math.min(Q/img.width, Q/img.height); const w = img.width*r, h = img.height*r; x.drawImage(img, qx + (Q-w)/2, qy + (Q-h)/2, w, h); }
+  else avatar(x, qcX + qcW/2, qy + Q/2, Q/2, payer.name);
+  qy += Q + 30;
+  x.textBaseline = 'top'; x.textAlign = 'center';
+  x.fillStyle = C.ink; x.font = font(800, 42); x.fillText(trunc(x, payer.name, qcW - 60), qcX + qcW/2, qy); qy += 50;
+  if(bankLine){ x.fillStyle = C.muted; x.font = font(600, 28); x.fillText(trunc(x, bankLine, qcW - 60), qcX + qcW/2, qy); qy += 42; }
+  if(acctName){ x.fillStyle = C.muted; x.font = font(600, 24); x.fillText(trunc(x, acctName, qcW - 60), qcX + qcW/2, qy); qy += 36; }
+  if(!withQR){ x.fillStyle = C.muted; x.font = font(500, 24); x.fillText('Người nhận tiền', qcX + qcW/2, qy); }
+
+  /* Khối danh sách */
+  const lx = land ? qcX + qcW + 40 : P, lw = land ? W - P - lx : W - P*2;
+  const ly = land ? y : y + qcH + 28;
+  const rowH = 80, n = c.rows.length, showPay = c.payerShare > 0;
+  const lH = 40 + 34 + 76 + 26 + 2 + 26 + 34 + 16 + n*rowH + (showPay ? 20 + 30 : 0) + 34;
+  cardBg(x, lx, ly, lw, lH);
+  let ty = ly + 40; const ix = lx + 36, iw = lw - 72;
+  x.textAlign = 'left'; x.textBaseline = 'top';
+  x.fillStyle = C.muted; x.font = font(700, 24); x.fillText('TỔNG BILL', ix, ty); ty += 34;
+  x.fillStyle = C.amber; x.font = font(800, 66); x.fillText(fmt(c.total), ix, ty); ty += 76 + 26;
+  x.fillStyle = C.line; x.fillRect(ix, ty, iw, 2); ty += 2 + 26;
+  x.fillStyle = C.muted; x.font = font(600, 26); x.fillText(trunc(x, `Mỗi người chuyển cho ${payer.name}`, iw), ix, ty); ty += 34 + 16;
+  c.rows.forEach((r, i) => {
+    const ry = ty + i*rowH, rh = rowH - 8, mid = ry + rh/2;
+    if(i % 2 === 0){ x.fillStyle = C.zebra; rr(x, lx + 18, ry, lw - 36, rh, 18); x.fill(); }
+    avatar(x, ix + 28, mid, 26, r.name);
+    x.textBaseline = 'middle';
+    x.font = font(800, 36); x.fillStyle = C.ink; x.textAlign = 'right';
+    const amtTxt = fmt(r.amount); x.fillText(amtTxt, ix + iw - 8, mid);
+    const aw = x.measureText(amtTxt).width;
+    x.font = font(600, 34); x.textAlign = 'left';
+    x.fillText(trunc(x, r.name, iw - 68 - aw - 32), ix + 68, mid);
+  });
+  ty += n*rowH;
+  x.textBaseline = 'top'; x.textAlign = 'left';
+  if(showPay){ ty += 20; x.fillStyle = C.muted; x.font = font(500, 24); x.fillText(trunc(x, `Phần của ${payer.name}: ${fmt(c.payerShare)} (đã trả)`, iw), ix, ty); }
+
+  y = land ? y + Math.max(qcH, lH) : ly + lH;
+  y += 28;
+
+  /* Chi tiết từng việc */
+  const ds = c.details.filter(d => d.amt);
+  if(o.showDetail && ds.length){
+    const dRow = 96, dX = P, dW = W - P*2, dH = 40 + 44 + 8 + ds.length*dRow + 20;
+    cardBg(x, dX, y, dW, dH);
+    let dy = y + 40; const dx = dX + 36, dw = dW - 72;
+    x.fillStyle = C.ink; x.font = font(800, 32); x.fillText('Chi tiết từng việc', dx, dy); dy += 52;
+    ds.forEach((d, i) => {
+      if(i){ x.fillStyle = C.line; x.fillRect(dx, dy - 10, dw, 2); }
+      x.textAlign = 'right'; x.fillStyle = C.ink; x.font = font(800, 30);
+      const at = fmt(d.amt); x.fillText(at, dx + dw, dy); const aw = x.measureText(at).width;
+      x.textAlign = 'left'; x.font = font(700, 30);
+      x.fillText(trunc(x, d.it.name || 'Việc chưa đặt tên', dw - aw - 30), dx, dy);
+      const names = d.parts.map(pname).concat(d.it.payerJoins ? [payer.name] : []).join(', ');
+      x.fillStyle = C.muted; x.font = font(500, 24);
+      const sub = d.n ? `${d.n} người × ${fmt(d.share)} — ${names}` : 'Chưa chọn người tham gia';
+      x.fillText(trunc(x, sub, dw), dx, dy + 42);
+      dy += dRow;
+    });
+    y += dH + 28;
+  }
+
+  /* Footer */
+  x.textAlign = 'center'; x.fillStyle = C.muted; x.font = font(500, 22);
+  x.fillText(withQR ? 'Quét mã QR để chuyển khoản · tạo bằng back2me' : 'Tạo bằng back2me', W/2, y + 4);
+  y += 22 + 48;
+
+  const out = document.createElement('canvas'); out.width = W; out.height = Math.ceil(y);
+  out.getContext('2d').drawImage(cv, 0, 0);
+  return out;
+}
+
+/* ===================== MÀN HÌNH: DANH BẠ ===================== */
+function vContacts(){
+  const list = S.people.filter(p => !p.hidden).sort((a,b) => a.name.localeCompare(b.name,'vi'));
+  let h = `<div class="hd"><h2>Danh bạ</h2><button class="btn sec" data-a="newPerson">＋ Thêm bạn</button></div>
+  <div class="muted" style="margin-bottom:12px">Tên bạn bè và thông tin QR được lưu trên máy này để chọn nhanh lần sau.</div>`;
+  if(!list.length) h += `<div class="empty">Chưa có ai trong danh bạ.</div>`;
+  for(const p of list) h += `<div class="card row">
+    <div class="av">${esc(initial(p.name))}</div>
+    <div style="flex:1;min-width:0"><div style="font-weight:700">${esc(p.name)}</div><div class="muted">${esc(qrDesc(p))}</div></div>
+    <button class="btn lnk acc" data-a="editPerson" data-id="${p.id}">Sửa</button>
+    <button class="btn lnk" data-a="delPerson" data-id="${p.id}">Xoá</button></div>`;
+  $('#app').innerHTML = h;
+}
+
+/* ===================== MODAL ===================== */
+let modalHandler = null;
+function openModal(html, handler){ const m = $('#modal'); m.innerHTML = `<div class="sheet">${html}</div>`; m.classList.remove('hidden'); modalHandler = handler; }
+function closeModal(){ $('#modal').classList.add('hidden'); $('#modal').innerHTML = ''; modalHandler = null; }
+$('#modal').addEventListener('click', e => {
+  if(e.target.id === 'modal') return closeModal();
+  const b = e.target.closest('[data-m]'); if(b && modalHandler){ e.preventDefault(); modalHandler(b.dataset.m, b); }
+});
+function confirmBox(msg, okText, cb){
+  openModal(`<h2 style="margin-top:0">${esc(msg)}</h2><div class="row" style="margin-top:18px">
+    <button class="btn sec" data-m="no" style="flex:1">Huỷ</button><button class="btn" data-m="yes" style="flex:1">${esc(okText)}</button></div>`,
+    a => { closeModal(); if(a === 'yes') cb(); });
+}
+function askName(title, cb){
+  openModal(`<h2 style="margin-top:0">${esc(title)}</h2>
+    <input type="text" id="m-name" placeholder="Tên bạn bè" autocomplete="off">
+    <div class="row" style="margin-top:16px"><button class="btn sec" data-m="no" style="flex:1">Huỷ</button><button class="btn" data-m="ok" style="flex:2">Thêm</button></div>`,
+    a => { if(a === 'ok'){ const v = $('#m-name').value.trim(); if(!v) return toast('Nhập tên trước đã'); closeModal(); cb(addPerson(v)); } else closeModal(); });
+  const inp = $('#m-name'); inp.focus();
+  inp.addEventListener('keydown', e => { if(e.key === 'Enter') modalHandler('ok'); });
+}
+
+/* Sửa người (tên + QR) */
+let D = null, onPersonSaved = null;
+function openPersonEditor(id, cb){
+  const p = id ? person(id) : null;
+  D = p ? {...p} : {_new:true, name:'', qr:'none'};
+  onPersonSaved = cb || null;
+  renderEditor();
+}
+function renderEditor(){
+  const q = D.qr || 'none';
+  openModal(`<h2 style="margin-top:0">${D._new ? 'Thêm người' : 'Sửa thông tin'}</h2>
+    <label class="f">Tên</label><input type="text" id="e-name" value="${esc(D.name)}" placeholder="Tên hiển thị" autocomplete="off">
+    <label class="f">Mã QR nhận tiền (không bắt buộc)</label>
+    <div class="seg"><button data-m="qr" data-v="none" class="${q === 'none' ? 'on' : ''}">Không có</button><button data-m="qr" data-v="vietqr" class="${q === 'vietqr' ? 'on' : ''}">Tạo VietQR</button><button data-m="qr" data-v="image" class="${q === 'image' ? 'on' : ''}">Tải ảnh QR</button></div>
+    ${q === 'vietqr' ? `
+      <label class="f">Ngân hàng</label>
+      <select id="e-bin"><option value="">— Chọn ngân hàng —</option>${BANKS.map(b => `<option value="${b[0]}" ${D.bin === b[0] ? 'selected' : ''}>${b[1]} — ${b[2]}</option>`).join('')}</select>
+      <label class="f">Số tài khoản</label><input type="text" id="e-acct" inputmode="numeric" value="${esc(D.acct || '')}" autocomplete="off">
+      <label class="f">Tên chủ tài khoản (tuỳ chọn, hiện dưới mã)</label><input type="text" id="e-an" value="${esc(D.acctName || '')}" placeholder="NGUYEN VAN A" autocomplete="off">
+      <div style="text-align:center;margin-top:14px"><canvas id="e-qr" width="220" height="220" style="border:1px solid var(--line);border-radius:12px;max-width:100%"></canvas><div class="muted" id="e-qrnote"></div></div>` : ''}
+    ${q === 'image' ? `
+      <div style="margin-top:12px"><label class="btn sec">Chọn ảnh QR<input type="file" accept="image/*" id="e-file" hidden></label></div>
+      ${D.qrImg ? `<img src="${D.qrImg}" alt="QR" style="max-width:220px;width:100%;display:block;margin:12px auto;border-radius:12px;border:1px solid var(--line)">`
+                : `<div class="muted" style="margin-top:8px">Chụp màn hình mã QR trong app ngân hàng, cắt gọn quanh mã rồi tải lên.</div>`}` : ''}
+    <div class="row" style="margin-top:22px"><button class="btn sec" data-m="cancel" style="flex:1">Huỷ</button><button class="btn" data-m="save" style="flex:2">Lưu</button></div>`,
+    editorAction);
+  $('#e-name').addEventListener('input', e => D.name = e.target.value);
+  if(q === 'vietqr'){
+    $('#e-bin').addEventListener('change', e => { D.bin = e.target.value; edPreview(); });
+    $('#e-acct').addEventListener('input', e => { D.acct = e.target.value.replace(/[^0-9A-Za-z]/g,''); edPreview(); });
+    $('#e-an').addEventListener('input', e => D.acctName = e.target.value);
+    edPreview();
+  }
+  if(q === 'image') $('#e-file').addEventListener('change', async e => {
+    const f = e.target.files[0]; if(!f) return;
+    const url = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
+    const im = await loadImg(url); if(!im) return toast('Không đọc được ảnh');
+    const k = Math.min(1, 640 / Math.max(im.width, im.height));
+    const cv = document.createElement('canvas'); cv.width = Math.round(im.width*k); cv.height = Math.round(im.height*k);
+    cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+    D.qrImg = cv.toDataURL('image/png'); renderEditor();
+  });
+}
+function edPreview(){
+  const cv = $('#e-qr'); if(!cv) return;
+  const x = cv.getContext('2d'); x.clearRect(0,0,220,220);
+  if(D.bin && D.acct){ drawQR(x, vietqrPayload(D.bin, D.acct, ''), 10, 10, 200); $('#e-qrnote').textContent = 'Xem trước — quét thử bằng app ngân hàng để kiểm tra'; }
+  else { x.fillStyle = '#F7F5EF'; x.fillRect(0,0,220,220); $('#e-qrnote').textContent = 'Chọn ngân hàng và nhập số tài khoản'; }
+}
+function editorAction(a, b){
+  if(a === 'cancel') return closeModal();
+  if(a === 'qr'){ D.qr = b.dataset.v; return renderEditor(); }
+  if(a === 'save'){
+    const name = (D.name || '').trim();
+    if(!name) return toast('Nhập tên trước đã');
+    if(D.qr === 'vietqr' && (!D.bin || !D.acct)) return toast('Chọn ngân hàng và nhập số tài khoản, hoặc chọn "Không có"');
+    if(D.qr === 'image' && !D.qrImg) return toast('Chọn ảnh QR, hoặc chọn "Không có"');
+    const dup = S.people.find(p => !p.hidden && p.id !== D.id && p.name.toLowerCase() === name.toLowerCase());
+    if(dup) return toast('Tên này đã có trong danh bạ');
+    let p;
+    if(D._new){ delete D._new; p = {...D, id:uid(), name, lastUsed:Date.now()}; S.people.push(p); if(V.order) V.order.push(p.id); }
+    else { p = person(D.id); Object.assign(p, D, {name}); }
+    p.updatedAt = Date.now();
+    save(); closeModal();
+    if(onPersonSaved) onPersonSaved(p);
+    render(); toast('Đã lưu');
+  }
+}
+
+/* ===================== MÀN HÌNH: SAO LƯU ===================== */
+function vBackup(){
+  $('#app').innerHTML = `<h2>Sao lưu & chuyển dữ liệu</h2>
+  <div class="muted" style="margin-bottom:12px">Dữ liệu chỉ nằm trên trình duyệt của máy này. Dùng các cách dưới đây để mang sang điện thoại / máy tính khác. Dữ liệu nhập vào sẽ được gộp, không ghi đè mất những gì đang có.</div>
+  <div class="card"><strong>File sao lưu</strong>
+    <div class="muted" style="margin:4px 0 12px">Chắc chắn nhất, giữ đủ cả ảnh QR. Gửi file sang máy kia (Zalo, email…) rồi bấm Nhập file.</div>
+    <div class="btns" style="margin:0"><button class="btn" data-a="exportFile">Tải file sao lưu</button>
+    <label class="btn sec">Nhập file<input type="file" accept=".json,application/json" id="b-file" hidden></label></div>
+  </div>
+  <div class="card"><strong>Link chuyển dữ liệu</strong>
+    <div class="muted" style="margin:4px 0 8px">Tạo link chứa toàn bộ dữ liệu. Mở link trên máy kia là dữ liệu được nạp vào.</div>
+    <label class="check"><input type="checkbox" data-f="linkImages" ${S.settings.linkImages ? 'checked' : ''}> Kèm ảnh QR đã tải lên (link sẽ rất dài)</label>
+    <button class="btn block" data-a="makeLink" style="margin-top:12px">Tạo link</button>
+    <div id="linkOut"></div>
+  </div>
+  <div class="muted" style="text-align:center">${S.sessions.length} đợt chi trả · ${S.people.filter(p => !p.hidden).length} người trong danh bạ</div>`;
+  $('#b-file').addEventListener('change', async e => {
+    const f = e.target.files[0]; if(!f) return;
+    try{ askImport(JSON.parse(await f.text())); }catch(err){ toast('File không hợp lệ'); }
+    e.target.value = '';
+  });
+}
+function exportData(withImages){
+  const people = S.people.map(p => withImages ? p : (({qrImg, ...r}) => r)(p));
+  return {app:'back2me', v:1, exportedAt:Date.now(), people, sessions:S.sessions};
+}
+const b64u = bytes => { let s = ''; for(let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+const unb64u = s => { s = s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length % 4) s += '='; const b = atob(s); const u = new Uint8Array(b.length); for(let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+async function pack(obj){
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  if('CompressionStream' in window){
+    const st = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+    return 'z' + b64u(new Uint8Array(await new Response(st).arrayBuffer()));
+  }
+  return 'j' + b64u(bytes);
+}
+async function unpack(str){
+  let bytes = unb64u(str.slice(1));
+  if(str[0] === 'z'){
+    const st = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    bytes = new Uint8Array(await new Response(st).arrayBuffer());
+  }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function askImport(data){
+  if(!data || data.app !== 'back2me' || !Array.isArray(data.people) || !Array.isArray(data.sessions)) return toast('Dữ liệu không hợp lệ');
+  confirmBox(`Nhập ${data.sessions.length} đợt chi trả và ${data.people.length} người vào máy này?`, 'Nhập', () => {
+    const r = merge(data); save(true); render();
+    toast(`Đã nhập: ${r.added} mới, ${r.updated} cập nhật`);
+  });
+}
+function merge(data){
+  let added = 0, updated = 0;
+  for(const p of data.people){
+    const ex = person(p.id);
+    if(!ex){ S.people.push(p); added++; }
+    else if((p.updatedAt||0) >= (ex.updatedAt||0)){
+      const keepImg = ex.qrImg && p.qr === 'image' && !p.qrImg ? ex.qrImg : null;
+      Object.assign(ex, p); if(keepImg) ex.qrImg = keepImg; updated++;
+    }
+  }
+  for(const s of data.sessions){
+    const ex = S.sessions.find(x => x.id === s.id);
+    if(!ex){ S.sessions.push(s); added++; }
+    else if((s.updatedAt||0) > (ex.updatedAt||0)){ Object.assign(ex, s); updated++; }
+  }
+  return {added, updated};
+}
+
+/* ===================== SỰ KIỆN ===================== */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if(!b || b.closest('#modal')) return;
+  const a = b.dataset.a, id = b.dataset.id, s = sess();
+  if(b.tagName === 'A') e.preventDefault();
+  switch(a){
+    case 'home': return go('home');
+    case 'contacts': return go('contacts');
+    case 'backup': return go('backup');
+    case 'new': {
+      const top = S.people.filter(p => !p.hidden).sort((x,y) => (y.lastUsed||0) - (x.lastUsed||0));
+      const ns = {id:uid(), title:'', date:today(), payerId: (person(S.lastPayerId) && !person(S.lastPayerId).hidden) ? S.lastPayerId : (top[0]?.id || null), items:[newItem()], createdAt:Date.now(), updatedAt:Date.now()};
+      S.sessions.push(ns); save(); go('session', ns.id);
+      setTimeout(() => document.querySelector('[data-f="title"]')?.focus(), 50);
+      return;
+    }
+    case 'open': return go('session', id);
+    case 'payer':
+      s.payerId = id; S.lastPayerId = id;
+      s.items.forEach(it => it.participants = it.participants.filter(x => x !== id));
+      touch(s); save(); return vSession();
+    case 'addPayer':
+      return openPersonEditor(null, p => { s.payerId = p.id; S.lastPayerId = p.id; s.items.forEach(it => it.participants = it.participants.filter(x => x !== p.id)); touch(s); save(); });
+    case 'editPerson': return openPersonEditor(id);
+    case 'newPerson': return openPersonEditor(null);
+    case 'delPerson': {
+      const p = person(id);
+      return confirmBox(`Xoá ${p.name} khỏi danh bạ?`, 'Xoá', () => { p.hidden = true; p.updatedAt = Date.now(); save(); render(); });
+    }
+    case 'tog': {
+      const it = s.items.find(i => i.id === id), p = b.dataset.p;
+      it.participants = it.participants.includes(p) ? it.participants.filter(x => x !== p) : [...it.participants, p];
+      b.classList.toggle('on'); touch(s); save(); return updateCalc();
+    }
+    case 'addFriend':
+      return askName('Thêm bạn tham gia', p => {
+        if(!p) return; if(p.id === s.payerId) return toast(`${p.name} đang là người trả`);
+        const it = s.items.find(i => i.id === id);
+        if(!it.participants.includes(p.id)) it.participants.push(p.id);
+        touch(s); save(); vSession();
+      });
+    case 'copyPrev': {
+      const i = s.items.findIndex(x => x.id === id), prev = s.items[i-1];
+      s.items[i].participants = [...prev.participants]; s.items[i].payerJoins = prev.payerJoins;
+      touch(s); save(); return vSession();
+    }
+    case 'addItem': {
+      const it = newItem(); s.items.push(it); touch(s); save(); vSession();
+      const el = document.querySelector(`[data-item="${it.id}"]`);
+      el.scrollIntoView({behavior:'smooth', block:'center'}); el.querySelector('input').focus({preventScroll:true});
+      return;
+    }
+    case 'delItem':
+      s.items = s.items.filter(i => i.id !== id); touch(s); save(); return vSession();
+    case 'delSess':
+      return confirmBox('Xoá đợt chi trả này?', 'Xoá', () => { S.sessions = S.sessions.filter(x => x !== s); save(); V.view = 'home'; render(); });
+    case 'export': {
+      const c = compute(s);
+      if(!s.payerId) return toast('Chọn người trả tiền trước');
+      if(!c.rows.length) return toast('Chưa có ai cần chuyển tiền — nhập số tiền và chọn bạn tham gia');
+      return go('export');
+    }
+    case 'back': return go('session');
+    case 'ori': S.settings.orientation = b.dataset.v; save();
+      document.querySelectorAll('[data-a="ori"]').forEach(x => x.classList.toggle('on', x === b)); return refreshPreview();
+    case 'download': return V.canvas && doDownload();
+    case 'share': return V.canvas && doShare();
+    case 'copyImg': return V.canvas && doCopyImg();
+    case 'copyText': return copyText(textSummary(s), 'Đã copy nội dung chữ');
+    case 'exportFile': {
+      const blob = new Blob([JSON.stringify(exportData(true))], {type:'application/json'});
+      const a2 = document.createElement('a'); a2.href = URL.createObjectURL(blob); a2.download = `back2me-saoluu-${today()}.json`;
+      document.body.appendChild(a2); a2.click(); a2.remove(); return;
+    }
+    case 'makeLink': return (async () => {
+      const code = await pack(exportData(S.settings.linkImages));
+      const url = location.href.split('#')[0] + '#d=' + code;
+      V.link = url;
+      $('#linkOut').innerHTML = `<textarea readonly rows="3" style="margin-top:12px">${esc(url)}</textarea>
+        <div class="muted" style="margin:6px 0">Độ dài: ${NF.format(url.length)} ký tự${url.length > 8000 ? ' — khá dài, nên dùng file sao lưu nếu link bị cắt.' : ''}</div>
+        <div class="btns" style="margin:0"><button class="btn sec" data-a="copyLink">Copy link</button>${navigator.share ? '<button class="btn sec" data-a="shareLink">Gửi link</button>' : ''}</div>`;
+    })();
+    case 'copyLink': return copyText(V.link, 'Đã copy link');
+    case 'shareLink': return navigator.share({title:'Dữ liệu back2me', url:V.link}).catch(() => {});
+  }
+});
+function onField(e){
+  const el = e.target, f = el.dataset.f; if(!f) return;
+  if(f === 'showDetail'){ S.settings.showDetail = el.checked; save(); return refreshPreview(); }
+  if(f === 'linkImages'){ S.settings.linkImages = el.checked; return save(); }
+  const s = sess(); if(!s || V.view !== 'session') return;
+  if(f === 'title') s.title = el.value;
+  else if(f === 'date') s.date = el.value;
+  else {
+    const it = s.items.find(i => i.id === el.dataset.id); if(!it) return;
+    if(f === 'iname') it.name = el.value;
+    if(f === 'iamt') it.amount = parseAmt(el.value);
+    if(f === 'ijoin') it.payerJoins = el.checked;
+  }
+  touch(s); save(); updateCalc();
+}
+document.addEventListener('input', onField);
+document.addEventListener('change', onField);
+document.addEventListener('focusout', e => { if(e.target.dataset?.f === 'iamt') e.target.value = fmtN(parseAmt(e.target.value)); });
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && !$('#modal').classList.contains('hidden')) closeModal();
+  if(e.key === 'Enter' && e.target.dataset?.f === 'iamt') e.target.blur();
+});
+
+/* ===================== KHỞI ĐỘNG ===================== */
+load(); render();
+if(location.hash.startsWith('#d=')){
+  const code = location.hash.slice(3);
+  history.replaceState(null, '', location.pathname + location.search);
+  unpack(code).then(askImport).catch(() => toast('Link dữ liệu bị lỗi hoặc không đầy đủ'));
+}
+</script>
+</body>
+</html>
