@@ -297,7 +297,7 @@ function vSession(){
       <label class="f">Tên việc</label>
       <input type="text" data-f="iname" data-id="${it.id}" value="${esc(it.name)}" placeholder="VD: Ăn trưa, Cà phê, Xăng xe…">
       <label class="f">Số tiền đã trả</label>
-      <input type="text" class="amt" inputmode="numeric" data-f="iamt" data-id="${it.id}" value="${fmtN(it.amount)}" placeholder="VD: 450000 (hoặc 450k)">
+      <input type="text" class="amt" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-f="iamt" data-id="${it.id}" value="${fmtN(it.amount)}" placeholder="VD: 50k, 1.2tr, 450000">
       <label class="f">Bạn tham gia</label>
       <div class="chips">
         ${others.map(p => `<button class="chip ${it.participants.includes(p.id) ? 'on' : ''}" data-a="tog" data-id="${it.id}" data-p="${p.id}">${esc(p.name)}</button>`).join('')}
@@ -590,8 +590,9 @@ function renderEditor(){
       <div style="text-align:center;margin-top:14px"><canvas id="e-qr" width="220" height="220" style="border:1px solid var(--line);border-radius:12px;max-width:100%"></canvas><div class="muted" id="e-qrnote"></div></div>` : ''}
     ${q === 'image' ? `
       <div style="margin-top:12px"><label class="btn sec">Chọn ảnh QR<input type="file" accept="image/*" id="e-file" hidden></label></div>
-      ${D.qrImg ? `<img src="${D.qrImg}" alt="QR" style="max-width:220px;width:100%;display:block;margin:12px auto;border-radius:12px;border:1px solid var(--line)">`
-                : `<div class="muted" style="margin-top:8px">Chụp màn hình mã QR trong app ngân hàng, cắt gọn quanh mã rồi tải lên.</div>`}` : ''}
+      ${D.qrImg ? `<img src="${D.qrImg}" alt="QR" style="max-width:220px;width:100%;display:block;margin:12px auto 6px;border-radius:12px;border:1px solid var(--line)">
+                   <div style="text-align:center"><button class="btn lnk acc" data-m="recrop">✂ Cắt lại</button></div>`
+                : `<div class="muted" style="margin-top:8px">Chụp màn hình mã QR trong app ngân hàng rồi tải lên, sau đó cắt đúng phần chứa mã.</div>`}` : ''}
     <div class="row" style="margin-top:22px"><button class="btn sec" data-m="cancel" style="flex:1">Huỷ</button><button class="btn" data-m="save" style="flex:2">Lưu</button></div>`,
     editorAction);
   $('#e-name').addEventListener('input', e => D.name = e.target.value);
@@ -605,11 +606,98 @@ function renderEditor(){
     const f = e.target.files[0]; if(!f) return;
     const url = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
     const im = await loadImg(url); if(!im) return toast('Không đọc được ảnh');
-    const k = Math.min(1, 640 / Math.max(im.width, im.height));
+    const k = Math.min(1, 1600 / Math.max(im.width, im.height));
     const cv = document.createElement('canvas'); cv.width = Math.round(im.width*k); cv.height = Math.round(im.height*k);
     cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
-    D.qrImg = cv.toDataURL('image/png'); renderEditor();
+    D._orig = cv.toDataURL('image/jpeg', 0.92);
+    openCrop(D._orig);
   });
+}
+
+/* ----- Cắt ảnh QR (khung vuông, kéo để di chuyển, kéo góc để đổi cỡ) ----- */
+let CR = null;
+async function openCrop(src){
+  const img = await loadImg(src); if(!img) return toast('Không đọc được ảnh');
+  openModal(`<h2 style="margin-top:0">Cắt mã QR</h2>
+    <div class="muted" style="margin-bottom:10px">Kéo khung để di chuyển, kéo các góc để phóng to / thu nhỏ cho vừa mã QR.</div>
+    <canvas id="crop" style="display:block;margin:auto;touch-action:none;border-radius:12px;background:#111;cursor:move"></canvas>
+    <div class="row" style="margin-top:16px"><button class="btn sec" data-m="cancel" style="flex:1">Huỷ</button><button class="btn" data-m="ok" style="flex:2">Cắt & dùng</button></div>`,
+    a => {
+      if(a === 'cancel'){ CR = null; return renderEditor(); }
+      if(a === 'ok'){
+        const {box} = CR, out = Math.min(640, Math.round(box.s));
+        const cv = document.createElement('canvas'); cv.width = cv.height = out;
+        const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0,0,out,out);
+        x.drawImage(CR.img, box.x, box.y, box.s, box.s, 0, 0, out, out);
+        D.qrImg = cv.toDataURL('image/png'); D.qr = 'image'; CR = null; renderEditor();
+      }
+    });
+  const cv = $('#crop'), dpr = window.devicePixelRatio || 1;
+  const maxW = cv.parentElement.clientWidth, maxH = window.innerHeight * 0.55;
+  const k = Math.min(maxW / img.width, maxH / img.height);
+  const dw = img.width * k, dh = img.height * k;
+  cv.style.width = dw + 'px'; cv.style.height = dh + 'px';
+  cv.width = Math.round(dw * dpr); cv.height = Math.round(dh * dpr);
+  const W = img.width, H = img.height, side = Math.min(W, H) * 0.8;
+  CR = {img, k, dpr, box:{x:(W-side)/2, y:(H-side)/2, s:side}};
+  // Tự dò vị trí mã QR nếu trình duyệt hỗ trợ (Chrome Android…)
+  if('BarcodeDetector' in window){
+    try{
+      const r = await new BarcodeDetector({formats:['qr_code']}).detect(img);
+      if(r[0] && CR){
+        const b = r[0].boundingBox, pad = Math.max(b.width, b.height) * 0.08;
+        let s = Math.min(Math.max(b.width, b.height) + pad*2, W, H);
+        CR.box = {x: Math.min(Math.max(0, b.x + b.width/2 - s/2), W - s), y: Math.min(Math.max(0, b.y + b.height/2 - s/2), H - s), s};
+      }
+    }catch(e){}
+  }
+  drawCrop();
+  let drag = null;
+  const pt = e => { const r = cv.getBoundingClientRect(); return {x:(e.clientX - r.left) / CR.k, y:(e.clientY - r.top) / CR.k}; };
+  cv.addEventListener('pointerdown', e => {
+    const p = pt(e), b = CR.box, hs = 32 / CR.k;
+    const corners = {tl:[b.x,b.y], tr:[b.x+b.s,b.y], bl:[b.x,b.y+b.s], br:[b.x+b.s,b.y+b.s]};
+    let mode = null;
+    for(const [c,[cx,cy]] of Object.entries(corners)) if(Math.abs(p.x-cx) < hs && Math.abs(p.y-cy) < hs){ mode = c; break; }
+    if(!mode && p.x > b.x && p.x < b.x+b.s && p.y > b.y && p.y < b.y+b.s) mode = 'move';
+    if(!mode) return;
+    drag = {mode, p0:p, b0:{...b}}; cv.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  cv.addEventListener('pointermove', e => {
+    if(!drag || !CR) return;
+    const p = pt(e), b0 = drag.b0, min = Math.max(40, 60 / CR.k);
+    const cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    if(drag.mode === 'move'){
+      CR.box = {s:b0.s, x:cl(b0.x + p.x - drag.p0.x, 0, W - b0.s), y:cl(b0.y + p.y - drag.p0.y, 0, H - b0.s)};
+    } else {
+      const m = drag.mode;
+      const ax = m[1] === 'l' ? b0.x + b0.s : b0.x;   // điểm neo = góc đối diện
+      const ay = m[0] === 't' ? b0.y + b0.s : b0.y;
+      const dx = m[1] === 'l' ? ax - p.x : p.x - ax;
+      const dy = m[0] === 't' ? ay - p.y : p.y - ay;
+      const lim = Math.min(m[1] === 'l' ? ax : W - ax, m[0] === 't' ? ay : H - ay);
+      const s = cl(Math.max(dx, dy), Math.min(min, lim), lim);
+      CR.box = {s, x: m[1] === 'l' ? ax - s : ax, y: m[0] === 't' ? ay - s : ay};
+    }
+    drawCrop();
+  });
+  const end = () => { drag = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+}
+function drawCrop(){
+  const cv = $('#crop'); if(!cv || !CR) return;
+  const x = cv.getContext('2d'), z = CR.k * CR.dpr, {box} = CR;
+  x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,cv.width,cv.height);
+  x.drawImage(CR.img, 0, 0, cv.width, cv.height);
+  const bx = box.x*z, by = box.y*z, bs = box.s*z, d = CR.dpr;
+  x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.rect(0,0,cv.width,cv.height); x.rect(bx,by,bs,bs); x.fill('evenodd');
+  x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 2*d; x.strokeRect(bx,by,bs,bs);
+  x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1*d; x.beginPath();
+  for(const t of [1/3, 2/3]){ x.moveTo(bx + bs*t, by); x.lineTo(bx + bs*t, by + bs); x.moveTo(bx, by + bs*t); x.lineTo(bx + bs, by + bs*t); }
+  x.stroke();
+  const L = Math.min(26*d, bs/3); x.strokeStyle = '#fff'; x.lineWidth = 5*d; x.lineCap = 'round'; x.beginPath();
+  [[bx,by,1,1],[bx+bs,by,-1,1],[bx,by+bs,1,-1],[bx+bs,by+bs,-1,-1]].forEach(([cx,cy,sx,sy]) => { x.moveTo(cx + sx*L, cy); x.lineTo(cx, cy); x.lineTo(cx, cy + sy*L); });
+  x.stroke();
 }
 function edPreview(){
   const cv = $('#e-qr'); if(!cv) return;
@@ -620,6 +708,7 @@ function edPreview(){
 function editorAction(a, b){
   if(a === 'cancel') return closeModal();
   if(a === 'qr'){ D.qr = b.dataset.v; return renderEditor(); }
+  if(a === 'recrop') return openCrop(D._orig || D.qrImg);
   if(a === 'save'){
     const name = (D.name || '').trim();
     if(!name) return toast('Nhập tên trước đã');
@@ -627,6 +716,7 @@ function editorAction(a, b){
     if(D.qr === 'image' && !D.qrImg) return toast('Chọn ảnh QR, hoặc chọn "Không có"');
     const dup = S.people.find(p => !p.hidden && p.id !== D.id && p.name.toLowerCase() === name.toLowerCase());
     if(dup) return toast('Tên này đã có trong danh bạ');
+    delete D._orig;
     let p;
     if(D._new){ delete D._new; p = {...D, id:uid(), name, lastUsed:Date.now()}; S.people.push(p); if(V.order) V.order.push(p.id); }
     else { p = person(D.id); Object.assign(p, D, {name}); }
